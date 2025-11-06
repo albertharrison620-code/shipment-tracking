@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shipment Tracking</title>
+<style>
+  body { font-family: Arial; padding: 20px; }
+  input, button { padding: 10px; margin: 5px; font-size: 16px; }
+  #result { margin-top: 20px; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Track Your Shipment</h1>
+<input type="number" id="trackingNumber" placeholder="Enter Tracking #">
+<button id="trackBtn">Track</button>
+<div id="result"></div>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+  const supabaseUrl = 'https://hwbdegubeesiupqwqcsy.supabase.co'
+  const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3YmRlZ3ViZWVzaXVwcXdxY3N5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI0MDM3OTgsImV4cCI6MjA3Nzk3OTc5OH0.iRCFMHTChErrsDypRzGVLS7TsbN1UNMtdqbxonbnTy0'
+
+  const supabase = createClient(supabaseUrl, supabaseKey)
+
+  document.getElementById('trackBtn').addEventListener('click', async () => {
+    const trackingNumber = parseInt(document.getElementById('trackingNumber').value)
+    const resultEl = document.getElementById('result')
+
+    if (!trackingNumber) {
+      resultEl.textContent = 'Please enter a tracking number.'
+      resultEl.style.color = 'red'
+      return
+    }
+
+    const { data, error } = await supabase
+      .from('shipments')
+      .select('tracking_number, customer_name, destination, status')
+      .eq('tracking_number', trackingNumber)
+      .single()
+
+    if (error || !data) {
+      resultEl.textContent = 'Shipment not found!'
+      resultEl.style.color = 'red'
+    } else {
+      resultEl.innerHTML = `
+        <strong>Tracking #:</strong> ${data.tracking_number} <br>
+        <strong>Customer:</strong> ${data.customer_name} <br>
+        <strong>Destination:</strong> ${data.destination} <br>
+        <strong>Status:</strong> ${data.status}
+      `
+      resultEl.style.color = 'green'
+    }
+  })
+</script>
+</body>
+</html>
